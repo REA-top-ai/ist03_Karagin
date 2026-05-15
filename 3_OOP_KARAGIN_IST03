@@ -1,0 +1,187 @@
+from functools import wraps
+
+
+def is_alive(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        hero = args[0]
+
+        if hero.health <= 0:
+            print(f"{hero.name} мертв и не может действовать!")
+            return None
+
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+def log_action(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        print(f"[LOG] Начало действия: {func.__name__}")
+
+        result = func(*args, **kwargs)
+
+        print("[LOG] Действие завершено")
+
+        return result
+
+    return wrapper
+
+
+def easter_health_bonus(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        hero = args[0]
+
+        original_health = hero.health
+        original_mana = hero.mana
+
+        hero.health *= 2
+        hero.mana = int(hero.mana * 1.5)
+
+        print("Пасхальный бонус активирован!")
+
+        result = func(*args, **kwargs)
+
+        hero.health = original_health
+        hero.mana = original_mana
+
+        print("Пасхальный бонус завершен!")
+
+        return result
+
+    return wrapper
+
+
+def holy_staff_bonus(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        hero = args[0]
+
+        if hero.hero_class == "волшебник":
+            hero.mana += 5
+            print("Священный посох добавил +5 к мане!")
+
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+# Декоратор автоматически восстанавливает ману после использования заклинания
+def mana_regeneration(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        hero = args[0]
+
+        result = func(*args, **kwargs)
+
+        hero.mana += 3
+        print(f"{hero.name} восстановил 3 маны!")
+
+        return result
+
+    return wrapper
+
+
+class Hero:
+    def __init__(self, name, hero_class):
+        self.name = name
+        self.hero_class = hero_class
+
+        if hero_class == "волшебник":
+            self.health = 60
+            self.mana = 50
+        else:
+            self.health = 100
+            self.mana = 10
+
+        self.spells_names = {}
+        self.items = {}
+
+    @is_alive
+    def attack(self, damage):
+        print(f"{self.name} нанес урон: {damage}")
+
+    @log_action
+    def heal(self, amount):
+        self.health += amount
+        print(f"{self.name} восстановил здоровье на {amount}")
+
+    @is_alive
+    @mana_regeneration
+    def cast_spell(self, spell_name):
+        if spell_name not in self.spells_names:
+            print("Заклинание не найдено!")
+            return
+
+        spell = self.spells_names[spell_name]
+
+        if self.mana < spell["mana_cost"]:
+            print("Недостаточно маны!")
+            return
+
+        self.mana -= spell["mana_cost"]
+
+        print(f"{self.name} использовал заклинание: {spell_name}")
+        print(f"Урон: {spell['attack_damage']}")
+        print(f"Лечение: {spell['health_increase']}")
+
+        self.health += spell["health_increase"]
+
+    def add_spell(self, spell_name, mana_cost, attack_damage, health_increase):
+        self.spells_names[spell_name] = {
+            "mana_cost": mana_cost,
+            "attack_damage": attack_damage,
+            "health_increase": health_increase
+        }
+
+        print(f"Заклинание {spell_name} добавлено!")
+
+    @holy_staff_bonus
+    def add_item(self, item_name, parameter, value):
+        if len(self.items) >= 6:
+            print("Нельзя надеть больше 6 предметов!")
+            return
+
+        self.items[item_name] = {
+            parameter: value
+        }
+
+        if parameter == "health":
+            self.health += value
+
+        elif parameter == "mana":
+            self.mana += value
+
+        print(f"Предмет {item_name} добавлен!")
+
+
+@easter_health_bonus
+def easter_event(hero):
+    print(f"{hero.name} участвует в пасхальном событии!")
+    print(f"Здоровье: {hero.health}")
+    print(f"Мана: {hero.mana}")
+
+
+wizard = Hero("Мерлин", "волшебник")
+warrior = Hero("Артур", "воин")
+
+wizard.add_spell("Огненный шар", 15, 40, 0)
+wizard.add_spell("Исцеление", 10, 0, 20)
+
+wizard.attack(25)
+
+wizard.cast_spell("Огненный шар")
+
+wizard.heal(15)
+
+wizard.add_item("Священный посох", "mana", 5)
+
+easter_event(wizard)
+
+wizard.health = 0
+
+wizard.attack(10)
+
+wizard.cast_spell("Исцеление")

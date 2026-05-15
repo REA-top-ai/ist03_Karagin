@@ -1,0 +1,30 @@
+contains_a = lambda word: 'a' in word
+
+long_string = lambda text: len(text) > 12
+
+end_in_a = lambda text: text[-1] == 'a'
+
+even_or_odd = lambda num: "четное" if num % 2 == 0 else "нечетное"
+
+multiple_of_three = lambda num: "кратное трем" if num % 3 == 0 else "не кратное"
+
+rate_movie = lambda rating: "Мне понравился этот фильм" if rating > 8.5 else "Этот фильм был не очень хорошим"
+
+
+print(contains_a("banana"))
+print(contains_a("hello"))
+
+print(long_string("Hello world!!!"))
+print(long_string("Python"))
+
+print(end_in_a("pizza"))
+print(end_in_a("hello"))
+
+print(even_or_odd(10))
+print(even_or_odd(7))
+
+print(multiple_of_three(9))
+print(multiple_of_three(10))
+
+print(rate_movie(9.2))
+print(rate_movie(6.5))

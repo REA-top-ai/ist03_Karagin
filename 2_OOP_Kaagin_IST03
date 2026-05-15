@@ -1,0 +1,111 @@
+from abc import ABC, abstractmethod
+
+
+class AbstractEmployee(ABC):
+    new_id = 1
+
+    def __init__(self, name=None):
+        self.id = AbstractEmployee.new_id
+        AbstractEmployee.new_id += 1
+
+        self._id = "protected"
+        self.__id = "private"
+
+        if isinstance(name, str):
+            self._name = name
+        else:
+            self._name = None
+
+    @abstractmethod
+    def say_id(self):
+        pass
+
+
+class Employee(AbstractEmployee):
+    def say_id(self):
+        print("My id is", self.id)
+
+    def get_name(self):
+        return self._name
+
+    def set_name(self, new_name):
+        self._name = new_name
+
+    def del_name(self):
+        del self._name
+
+
+class User:
+    def __init__(self, username, role):
+        self.username = username
+        self.role = role
+
+    def say_user_info(self):
+        print("My username is {} and my role is {}".format(self.username, self.role))
+
+
+class Admin(Employee, User):
+    def __init__(self):
+        Employee.__init__(self)
+        User.__init__(self, self.id, "Admin")
+
+    def say_id(self):
+        super().say_id()
+        print("I am an Admin")
+
+
+class Manager(Admin):
+    def say_id(self):
+        print("I am in charge")
+        super().say_id()
+
+
+class Meeting:
+    def __init__(self):
+        self.attendees = []
+
+    def __add__(self, employee):
+        self.attendees.append(employee)
+        print(employee.id, "added")
+        return self
+
+    def __len__(self):
+        return len(self.attendees)
+
+
+e1 = Employee("Andrey")
+e2 = Employee("Roman")
+e3 = Admin()
+e4 = Manager()
+
+e1.say_id()
+e2.say_id()
+e3.say_id()
+e4.say_id()
+
+e3.say_user_info()
+
+meeting = [Employee(), Admin(), Manager()]
+
+for person in meeting:
+    person.say_id()
+
+m1 = Meeting()
+
+m1 + e1
+m1 + e2
+m1 + e3
+
+print(len(m1))
+
+e = Employee()
+
+print(dir(e))
+
+print(e.get_name())
+
+e.set_name("Alex")
+
+print(e.get_name())
+
+e.del_name()
